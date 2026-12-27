@@ -1,0 +1,4 @@
+/csvcrypt
+/dist/
+coverage.out
+.csvcrypt-*
