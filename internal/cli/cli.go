@@ -118,12 +118,14 @@ func (a *App) crypt(cmd string, args []string) error {
 	}
 
 	var r io.Reader = a.Stdin
+	closeInput := func() {}
 	if in != "-" {
 		f, err := os.Open(in)
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		closeInput = func() { f.Close() }
+		defer closeInput()
 		r = f
 	}
 
@@ -136,7 +138,12 @@ func (a *App) crypt(cmd string, args []string) error {
 	if out == "-" {
 		return process(r, a.Stdout, password, opts)
 	}
-	return writeFile(out, func(w io.Writer) error { return process(r, w, password, opts) })
+	return writeFile(out, func(w io.Writer) error {
+		err := process(r, w, password, opts)
+		// Windows cannot replace a file that is still open (in-place use).
+		closeInput()
+		return err
+	})
 }
 
 func (a *App) askPassword(confirm bool) (string, error) {
