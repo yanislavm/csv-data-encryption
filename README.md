@@ -50,8 +50,12 @@ go build -o csvcrypt .
 
 ## Releases
 
-Pushing a tag like `v1.0.0` runs the release workflow, which tests the code and uses
-GoReleaser to publish Linux, macOS and Windows (amd64/arm64) binaries and checksums to a GitHub release.
+Every push to `main`/`master` whose tests pass on Linux, macOS and Windows is released
+automatically: CI tags the next version (patch bump by default; put `[minor]` or `[major]` in the
+commit message for those; the first release is `v0.1.0`) and uses GoReleaser to publish
+Linux, macOS and Windows (amd64/arm64) binaries and checksums to a GitHub release.
+
+Pushing a tag like `v1.0.0` by hand also runs the release workflow.
 ```
 git tag v1.0.0 && git push origin v1.0.0
 ```
